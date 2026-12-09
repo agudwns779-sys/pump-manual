@@ -358,9 +358,11 @@ function push(){
     if (!Object.keys(body).length) return 0;
     body['meta'] = { rev: String(nowMs()) + '-' + Math.random().toString(36).slice(2,7), at: d.now };
     return req(BASE + '.json', { method:'PATCH', body: body }).then(function(){
-      lastRev = String(body.meta.rev);
+      /* 내가 저장한 사이에 다른 직원이 올린 것이 있을 수 있으니 곧바로 한 번 더 받아온다 */
+      lastRev = '';
       base = d.maps;
       saveTs();
+      pullSoon(600);
       return 1;
     });
   });
@@ -380,6 +382,12 @@ function watchLocal(){
   if (document.hidden || inflight > 0) return;
   if (!P()) return;
   if (!sameSig()) schedulePush();
+}
+
+var pullT = null;
+function pullSoon(ms){
+  clearTimeout(pullT);
+  pullT = setTimeout(function(){ poll(); }, ms || 600);
 }
 
 function poll(){
