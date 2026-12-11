@@ -1624,7 +1624,10 @@ PM.newmark = (function(){
       else if (window.PMUI && PMUI.openCatalog){ PMUI.openCatalog(null, n.sid, ''); }
       setTimeout(function(){
         var el = n.sec ? document.getElementById(n.sec) : null, main = document.getElementById('main');
-        if (el && main && main.scrollTo){ main.scrollTo({ top: Math.max(0, el.offsetTop - 46), behavior: 'smooth' }); }
+        if (el && main && main.scrollTo && main.getBoundingClientRect){
+          var mr = main.getBoundingClientRect(), er = el.getBoundingClientRect();
+          main.scrollTo({ top: Math.max(0, main.scrollTop + (er.top - mr.top) - 10), behavior: 'smooth' });
+        }
         else if (el && el.scrollIntoView){ el.scrollIntoView(); }
         if (el){ el.classList.add('pmnb-flash'); setTimeout(function(){ el.classList.remove('pmnb-flash'); }, 2600); }
       }, 90);
