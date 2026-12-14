@@ -466,3 +466,37 @@ window.PMSYNC = {
   state: function(){ return { state:state, rev:lastRev, inflight:inflight, ts:tsMap, base:base }; }
 };
 })();
+
+/* ────────────────────────────────────────────────────────────────
+   홈 화면 설치 · 오프라인 (2026-12-14)
+   · 현장·창고에서 신호가 약해도 매뉴얼이 열리도록 sw.js 를 붙입니다.
+   · 매뉴얼 본문(index.html)은 빌드 산출물이라 손대지 않고, 빌드가 그대로
+     보존하는 이 파일에서 manifest·아이콘·서비스 워커를 붙입니다.
+   · 사진이 든 단독 실행 파일(file://)에서는 아무 것도 하지 않습니다.
+   ──────────────────────────────────────────────────────────────── */
+(function(){
+'use strict';
+
+function addHeadLink(rel, href, extra){
+  if (document.head.querySelector('link[rel="' + rel + '"]')) return;
+  var l = document.createElement('link');
+  l.rel = rel; l.href = href;
+  if (extra) Object.keys(extra).forEach(function(k){ l.setAttribute(k, extra[k]); });
+  document.head.appendChild(l);
+}
+
+function enhance(){
+  if (!/^https?:$/.test(location.protocol)) return;   /* file:// 단독 실행판은 그대로 */
+  addHeadLink('manifest', 'manifest.webmanifest');
+  addHeadLink('apple-touch-icon', 'apple-touch-icon.png');
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(e){
+      console.warn('[pump] 오프라인 준비(서비스 워커)를 켜지 못했습니다', e);
+    });
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
+else enhance();
+})();

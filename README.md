@@ -19,8 +19,31 @@ PC·휴대폰 브라우저로 여는 사내 공용 매뉴얼입니다. 같은 �
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 매뉴얼 본체(사진 포함 단일 파일). 앱 빌드 산출물 그대로 |
-| `pmsync.js` | 공용 DB 실시간 동기화(저장·불러오기·상태 배지) |
+| `pmsync.js` | 공용 DB 실시간 동기화(저장·불러오기·상태 배지) + 오프라인 부트스트랩 |
+| `sw.js` | 서비스 워커 — 오프라인 저장·갱신 (2026-12-14 추가) |
+| `manifest.webmanifest` | 홈 화면 설치 정보(이름·색·아이콘) (2026-12-14 추가) |
+| `icon-192/512.png`, `icon-192/512-maskable.png`, `apple-touch-icon.png` | 설치 아이콘 (2026-12-14 추가) |
+| `tests/pwa_check.py` | 오프라인·설치 검수 스크립트(Playwright) |
 | `.nojekyll` | GitHub Pages 가 파일을 그대로 올리도록 |
+
+## 오프라인 · 홈 화면 설치 (2026-12-14)
+
+창고·현장처럼 신호가 약한 곳에서도 매뉴얼이 열립니다.
+
+- 한 번 연 뒤에는 신호가 끊겨도 마지막으로 본 매뉴얼·사진이 그대로 뜨고, 검색도 됩니다.
+  (수정은 브라우저에 먼저 저장되고, 신호가 돌아오면 공용 DB로 올라갑니다.)
+- **폰**: Chrome/삼성 인터넷에서 주소를 연 뒤 메뉴 → `홈 화면에 추가`(앱 설치). 아이콘을 누르면 주소창 없는 화면으로 열립니다.
+- **PC**: Chrome/Edge 주소창 오른쪽의 설치 아이콘(또는 메뉴 → `앱 설치`)을 누르면 창 하나로 열립니다.
+- 갱신 규칙: 매뉴얼을 다시 빌드해 `index.html` 만 올리면 됩니다(열 때마다 네트워크에서 새것을 먼저 받음).
+  `sw.js` 를 고쳤을 때는 맨 위 `VERSION` 번호를 올려 예전 저장본을 지웁니다.
+- 공용 DB(Firebase) 요청은 저장하지 않고 그대로 통과시킵니다.
+
+검수:
+
+```
+LD_LIBRARY_PATH=/workspace/.browserlibs/root/usr/lib/x86_64-linux-gnu:/workspace/.libs/usr/lib/x86_64-linux-gnu \
+  python3 tests/pwa_check.py .
+```
 
 `index.html` 은 `mini-apps/pump-manual` 빌드 결과이며, 빌드를 다시 할 때는 `pmsync.js` 를 부르는
 `<script src="pmsync.js"></script>` 한 줄이 `</body>` 앞에 남아 있는지만 확인하면 됩니다.
