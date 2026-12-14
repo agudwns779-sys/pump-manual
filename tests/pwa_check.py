@@ -11,13 +11,18 @@
 실행:
   LD_LIBRARY_PATH=/workspace/.browserlibs/root/usr/lib/x86_64-linux-gnu:/workspace/.libs/usr/lib/x86_64-linux-gnu \
   python3 tests/pwa_check.py .
+  # 배포된 실제 주소로 검수할 때
+  python3 tests/pwa_check.py https://agudwns779-sys.github.io/pump-manual/
 """
 import asyncio, json, sys, os, threading, http.server, socketserver, functools, pathlib
 
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
+ARG = sys.argv[1] if len(sys.argv) > 1 else '.'
+LIVE = ARG.startswith('http')
+ROOT = pathlib.Path('.' if LIVE else ARG).resolve()
 PORT = int(os.environ.get('PWACHECK_PORT', '8767'))
-BASE = f'http://127.0.0.1:{PORT}/'
-SHOT = ROOT / 'tests' / 'pwa-offline-after.png'
+BASE = ARG if LIVE else f'http://127.0.0.1:{PORT}/'
+SHOT = pathlib.Path(os.environ.get('PWACHECK_SHOT', str(ROOT / 'tests' / 'pwa-offline-after.png')))
+
 
 def serve():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
@@ -27,10 +32,11 @@ def serve():
 
 async def main():
     from playwright.async_api import async_playwright
-    threading.Thread(target=serve, daemon=True).start()
-    await asyncio.sleep(0.6)
+    if not LIVE:
+        threading.Thread(target=serve, daemon=True).start()
+        await asyncio.sleep(0.6)
     errors = []
-    out = {'ok': True, 'checks': {}}
+    out = {'ok': True, 'base': BASE, 'checks': {}}
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         ctx = await browser.new_context(viewport={'width': 1280, 'height': 900})

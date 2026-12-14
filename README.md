@@ -68,3 +68,9 @@ pump_edits/
   필요하면 Firebase 콘솔에서 보안 규칙과 접근 제한을 걸어야 합니다.
 - 코드에는 토큰·비밀번호 같은 민감 정보를 넣지 않습니다. DB 주소만 씁니다.
 - `↩ 초기화` 는 이 브라우저의 편집만 지웁니다. 공용 DB의 다른 직원 수정은 지워지지 않습니다.
+
+배포된 실제 주소로도 같은 검수를 돌릴 수 있습니다.
+
+```
+python3 tests/pwa_check.py https://agudwns779-sys.github.io/pump-manual/
+```
